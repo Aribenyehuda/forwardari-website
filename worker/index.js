@@ -60,6 +60,11 @@ export default {
       return json({ ok: true });
     }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+    const discovery = { "/robots.txt": ["User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://forwardari.com/sitemap.xml\n", "text/plain"], "/sitemap.xml": ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://forwardari.com/</loc></url></urlset>\n", "application/xml"] };
+    if (Object.hasOwn(discovery, url.pathname)) {
+      const [body, type] = discovery[url.pathname];
+      return new Response(request.method === "HEAD" ? null : body, { headers: { "content-type": type + "; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
     if (url.pathname !== "/" && !url.pathname.startsWith("/api/")) return Response.redirect(new URL("/#/", request.url), 302);
     return new Response(request.method === "HEAD" ? null : SITE_HTML, {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" }

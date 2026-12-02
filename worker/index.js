@@ -1,4 +1,4 @@
-const SITE_HTML = __SITE_HTML__;
+const SITE_HTML = (__SITE_HTML__).replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, "").replace("</head>", "<link rel=\"canonical\" href=\"https://forwardari.com/\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"ForwardAri\",\"url\":\"https://forwardari.com/\",\"description\":\"Hands-on product delivery, strategy, technology and AI innovation services by Ari Ben-Yehuda.\"}</script></head>");
 const allowedOrigins = new Set([
   "https://forwardari.com",
   "https://www.forwardari.com",
@@ -60,7 +60,7 @@ export default {
       return json({ ok: true });
     }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
-    const discovery = { "/robots.txt": ["User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: https://forwardari.com/sitemap.xml\n", "text/plain"], "/sitemap.xml": ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://forwardari.com/</loc></url></urlset>\n", "application/xml"] };
+    const discovery = { "/robots.txt": ["User-agent: *\nAllow: /\nDisallow: /api/\n\nUser-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\nSitemap: https://forwardari.com/sitemap.xml\n", "text/plain"], "/sitemap.xml": ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://forwardari.com/</loc></url></urlset>\n", "application/xml"] };
     if (Object.hasOwn(discovery, url.pathname)) {
       const [body, type] = discovery[url.pathname];
       return new Response(request.method === "HEAD" ? null : body, { headers: { "content-type": type + "; charset=utf-8", "cache-control": "public, max-age=300" } });
